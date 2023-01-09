@@ -1,0 +1,2 @@
+# Investment Portfolio API
+Replay an append-only portfolio history from a synthetic opening cash balance. A compare-and-set version update and insert share one transaction. Use cent accounting and integer share lots. Record each trade in its local currency and convert once at that event's exchange rate. Adjust historical lots on splits. Calculate linked holding-period returns at external deposits. Solve dated IRR only when there is a positive ending valuation and cash flows have one sign change. Account statements use the version actually read.
