@@ -42,7 +42,14 @@ class HistoryTest {
         assertThrows(IllegalArgumentException.class,()->app.history(null,null,101));
     }
 
-    
+    @Test void immutableSnapshotAndRevision() {
+        app.read().getLots().clear();
+        assertEquals(1,app.read().getLots().size());
+        app.getDb().update("UPDATE history SET cents=130 WHERE version=1");
+        assertEquals(1000150L,app.read().state().get("nav"));
+        assertThrows(IllegalArgumentException.class,()->app.submit(mark(2,0)));
+        assertEquals(2L,app.read().getVersion());
+    }
 
     
 }
