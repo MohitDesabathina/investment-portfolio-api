@@ -51,5 +51,10 @@ class HistoryTest {
         assertEquals(2L,app.read().getVersion());
     }
 
-    
+    @Test void missingHistoryBlocksReadsAndWrites() {
+        app.getDb().update("DELETE FROM history WHERE version=0");
+        assertThrows(HistoryIntegrity.class,app::read);
+        assertThrows(HistoryIntegrity.class,()->app.history(null,null,20));
+        assertThrows(HistoryIntegrity.class,()->app.submit(mark(2,150)));
+    }
 }
