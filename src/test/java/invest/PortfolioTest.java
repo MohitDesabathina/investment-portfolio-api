@@ -1,0 +1,44 @@
+package invest;
+
+import java.util.*;
+import java.util.concurrent.*;
+import java.nio.file.*;
+import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class PortfolioTest {
+    static EmbeddedPostgres pg;
+    static com.zaxxer.hikari.HikariDataSource pool;
+    static Portfolio app;
+    @BeforeAll static void init()throws Exception {
+        pg=Database.open(Files.createTempDirectory(Path.of("target"),"test"));
+        pool=new com.zaxxer.hikari.HikariDataSource();
+        pool.setDataSource(pg.getPostgresDatabase());
+        pool.setMaximumPoolSize(8);
+        app=new Portfolio(pool);
+    }
+    @AfterAll static void end()throws Exception{
+        if(pool!=null)pool.close();
+        if(pg!=null)pg.close();
+    }
+    long count(String sql){return app.getDb().queryForObject(sql,Long.class);}
+    @BeforeEach void clear(){app.getDb().execute("TRUNCATE history;UPDATE head SET version=0");}
+    Event trade(long v,String op,int qty,long price,long lot){
+        return new Event(v,"2024-01-01",op,"SUN",qty,price,10000,lot);
+    }
+    @Test void lotSelection(){
+        app.submit(trade(0,"BUY",10,1000,0));app.submit(trade(1,"BUY",10,1500,0));
+        app.submit(trade(2,"SELL",2,2000,2));app.submit(trade(3,"SELL",3,2000,0));
+        var book=app.read();
+        assertEquals(4000L,book.state().get("realized"));
+        assertEquals(7000L,book.getLots().getFirst().getBasis());
+        assertEquals(12000L,book.getLots().getLast().getBasis());
+        assertThrows(IllegalArgumentException.class,()->app.submit(trade(4,"SELL",8,1500,1)));
+        assertEquals(4,count("SELECT version FROM head"));
+    }
+    
+    
+    
+    
+}
