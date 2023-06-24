@@ -37,7 +37,14 @@ class PortfolioTest {
         assertThrows(IllegalArgumentException.class,()->app.submit(trade(4,"SELL",8,1500,1)));
         assertEquals(4,count("SELECT version FROM head"));
     }
-    
+    @Test void actions(){
+        app.submit(new Event(0,"2024-01-01","BUY","OAK",5,1000,11000,0));
+        app.submit(new Event(1,"2024-01-02","SPLIT","OAK",2,0,11000,0));
+        assertEquals(5500L,app.read().getLots().getFirst().getBasis());
+        app.submit(new Event(2,"2024-01-03","DIVIDEND","OAK",0,10,12000,0));
+        assertEquals(1000120L,app.read().state().get("nav"));
+        assertThrows(IllegalArgumentException.class,()->app.submit(trade(3,"BUY",3,100,0)));
+    }
     
     
     
