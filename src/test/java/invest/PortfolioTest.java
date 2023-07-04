@@ -45,7 +45,16 @@ class PortfolioTest {
         assertEquals(1000120L,app.read().state().get("nav"));
         assertThrows(IllegalArgumentException.class,()->app.submit(trade(3,"BUY",3,100,0)));
     }
-    
+    @Test void returns(){
+        app.submit(trade(0,"BUY",100,10000,0));
+        assertNull(app.read().state().get("mwr"));
+        var r=app.submit(new Event(1,"2024-12-31","MARK","SUN",0,11000,10000,0));
+        assertEquals(0.10,(Double)r.get("mwr"),1e-9);
+        app.submit(new Event(2,"2024-12-31","DEPOSIT","SUN",0,100000,10000,0));
+        var finalState=app.submit(new Event(3,"2025-12-31","MARK","SUN",0,12200,10000,0));
+        assertEquals(0.21,(Double)finalState.get("twr"),1e-9);
+        assertEquals(0.10,(Double)finalState.get("mwr"),1e-9);
+    }
     
     
 }
