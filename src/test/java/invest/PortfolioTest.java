@@ -55,6 +55,16 @@ class PortfolioTest {
         assertEquals(0.21,(Double)finalState.get("twr"),1e-9);
         assertEquals(0.10,(Double)finalState.get("mwr"),1e-9);
     }
-    
+    @Test void concurrent()throws Exception{
+        try(var pool=Executors.newFixedThreadPool(6)){
+            var results=new ArrayList<Future<Integer>>();
+            for(int i=0;i<12;i++)results.add(pool.submit(()->{
+                try{app.submit(trade(0,"BUY",1,100,0));return 1;}
+                catch(ConcurrentModificationException stale){return 0;}
+            }));
+            int ok=0;for(var r:results)ok+=r.get();assertEquals(1,ok);
+        }
+        assertEquals(1,count("SELECT count(*) FROM history"));
+    }
     
 }
