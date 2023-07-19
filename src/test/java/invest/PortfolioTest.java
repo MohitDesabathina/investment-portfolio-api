@@ -66,5 +66,15 @@ class PortfolioTest {
         }
         assertEquals(1,count("SELECT count(*) FROM history"));
     }
-    
+    @Test @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="full",matches="true")
+    void load()throws Exception{
+        app.submit(trade(0,"BUY",10,1000,0));
+        app.getDb().execute("INSERT INTO history SELECT i,'2024-01-01','MARK','SUN',0,1000+i,10000,0 FROM generate_series(1,2000) i; UPDATE head SET version=2001");
+        var rows=new ArrayList<String>();rows.add("elapsed_ns");
+        for(int i=0;i<200;i++){
+            long t=System.nanoTime();var state=app.read().state();rows.add(Long.toString(System.nanoTime()-t));
+            assertEquals(1020000L,state.get("nav"));
+        }
+        Files.write(Path.of("target","hot.csv"),rows);
+    }
 }
