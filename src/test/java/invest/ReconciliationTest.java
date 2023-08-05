@@ -34,7 +34,16 @@ class ReconciliationTest {
         assertEquals(1_000_095L,book.state().get("nav"));
     }
 
-    
+    @Test void subCentMarksPreserveValueAndOverflowIsAtomic() {
+        event("BUY",1,1);
+        event("BUY",999999,1);
+        for(int i=0;i<3;i++)event("SPLIT",10,0);
+        var prior = book.state();
+        assertEquals(1_000_000L,prior.get("invested"));
+        assertThrows(ArithmeticException.class,()->event("SPLIT",10,0));
+        assertEquals(prior,book.state());
+        assertEquals(1000,book.getLots().getFirst().getShares());
+    }
 
     
 
