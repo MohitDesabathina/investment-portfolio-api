@@ -45,7 +45,26 @@ class ReconciliationTest {
         assertEquals(1000,book.getLots().getFirst().getShares());
     }
 
-    
+    @Test void externalFlowsDoNotAppearAsGainsAndSnapshotsAreIndependent() {
+        event("BUY",10,1000);
+        var before=book.state();
+        var copy=book.snapshot();
+        copy.apply(new Event(1,"2024-03-01","SELL","SUN",5,1100,10000,0));
+        copy.apply(new Event(2,"2024-04-01","DEPOSIT","SUN",0,300000,10000,0));
+        copy.apply(new Event(3,"2024-04-02","DIVIDEND","SUN",0,3,10000,0));
+        copy.apply(new Event(4,"2024-06-01","BUY","OAK",1,1000,12000,0));
+        assertEquals(before,book.state());
+        var end=copy.state();
+        assertEquals(1_300_000L,end.get("contributed"));
+        assertEquals(300_000L,end.get("deposits"));
+        assertEquals(1_301_015L,end.get("nav"));
+        assertEquals(500L,end.get("realized"));
+        assertEquals(500L,end.get("unrealized"));
+        assertEquals(1015L,end.get("totalPnl"));
+        assertEquals(6200L,end.get("basis"));
+        assertEquals(2,((List<?>)end.get("exposures")).size());
+        assertEquals(end,copy.snapshot().state());
+    }
 
     
 }
