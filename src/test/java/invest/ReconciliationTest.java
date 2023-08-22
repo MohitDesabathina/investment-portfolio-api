@@ -66,5 +66,27 @@ class ReconciliationTest {
         assertEquals(end,copy.snapshot().state());
     }
 
-    
+    @Test void generatedPartialDisposalsConserveAllBasis() {
+        Random rng = new Random(25);
+        for (int i=0; i<80; i++) {
+            int n=1+rng.nextInt(100);
+            int unit=1+rng.nextInt(100);
+            int split=2+rng.nextInt(9);
+            event("BUY",n,unit);
+            event("SPLIT",split,0);
+            int remaining=n*split;
+            while(remaining>0){
+                int take=1+rng.nextInt(remaining);
+                event("SELL",take,1+rng.nextInt(50));
+                remaining-=take;
+                var state=book.state();
+                var audit=(Map<?,?>)state.get("audit");
+                assertEquals((long)audit.get("purchases"),
+                        (long)audit.get("disposedBasis")+(long)state.get("basis"));
+                assertEquals((long)state.get("nav")-1_000_000,
+                        (long)state.get("realized")+(long)state.get("unrealized"));
+            }
+            assertEquals(0L,book.state().get("basis"));
+        }
+    }
 }
