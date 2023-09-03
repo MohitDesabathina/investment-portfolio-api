@@ -51,7 +51,12 @@ class Controller {
     Object state(@RequestParam(value="version",required=false) Long version) {
         return app.read(version).state();
     }
-    
+    @GetMapping("/events")
+    Object history(@RequestParam(value="version",required=false) Long version,
+                   @RequestParam(value="before",required=false) Long before,
+                   @RequestParam(value="limit",defaultValue="20") int limit) {
+        return app.history(version,before,limit);
+    }
     @ExceptionHandler(HistoryIntegrity.class)
     @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
     Map<String,String> damaged(){return Map.of("error","History integrity check failed. Inspect the archive.");}
