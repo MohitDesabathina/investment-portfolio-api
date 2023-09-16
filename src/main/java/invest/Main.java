@@ -60,7 +60,11 @@ class Controller {
     @ExceptionHandler(HistoryIntegrity.class)
     @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
     Map<String,String> damaged(){return Map.of("error","History integrity check failed. Inspect the archive.");}
-    
+    @PostMapping(value="/events",headers="X-Lab=local")
+    Object trade(@RequestBody Input e){
+        if(e.day==null||e.side==null||e.ticker==null)throw new IllegalArgumentException();
+        return app.submit(new Event(e.version,e.day,e.side,e.ticker,e.shares,e.cents,e.fx,e.lot));
+    }
     @ExceptionHandler({IllegalArgumentException.class,java.time.DateTimeException.class,ArithmeticException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST) void invalid(){}
     @ExceptionHandler(ConcurrentModificationException.class)
