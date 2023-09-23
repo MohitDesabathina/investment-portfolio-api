@@ -1,0 +1,365 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Synthetic portfolio",
+    "version": "1.1.0"
+  },
+  "paths": {
+    "/api/state": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Snapshot in USD cents with cumulative TWR and annual MWR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Snapshot"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Outside valid range or malformed request"
+          },
+          "503": {
+            "description": "History integrity check failed"
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "version",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Number of applied events. Zero is opening cash. Omit for latest."
+          }
+        ]
+      }
+    },
+    "/api/events": {
+      "post": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Lab",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "local"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Event"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Snapshot in USD cents with cumulative TWR and annual MWR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Snapshot"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid intent"
+          },
+          "409": {
+            "description": "Stale version"
+          },
+          "503": {
+            "description": "History integrity check failed"
+          }
+        }
+      },
+      "get": {
+        "description": "Newest first. Pin version across page requests. Applying event i produces snapshot i+1.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "version",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Number of applied events. Zero is opening cash. Omit for latest."
+          },
+          {
+            "in": "query",
+            "name": "before",
+            "description": "Exclusive upper bound. Defaults to version.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Version-pinned history page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer"
+                    },
+                    "head": {
+                      "type": "integer"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Event"
+                      }
+                    },
+                    "nextBefore": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Outside valid range or malformed request"
+          },
+          "503": {
+            "description": "History integrity check failed"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Event": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "day",
+          "side",
+          "ticker",
+          "shares",
+          "cents",
+          "fx",
+          "lot"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "BUY",
+              "SELL",
+              "SPLIT",
+              "DIVIDEND",
+              "DEPOSIT",
+              "MARK"
+            ]
+          },
+          "ticker": {
+            "type": "string",
+            "enum": [
+              "SUN",
+              "OAK"
+            ]
+          },
+          "shares": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "cents": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "fx": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 50000,
+            "description": "USD cents per local cent times 10000. SUN requires 10000."
+          },
+          "lot": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "0 for FIFO. Specific lot ID on sale."
+          }
+        }
+      },
+      "Snapshot": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "shares": {
+                  "type": "integer"
+                },
+                "basis": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "integer"
+                },
+                "unrealized": {
+                  "type": "integer"
+                },
+                "ticker": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "cash": {
+            "type": "integer"
+          },
+          "realized": {
+            "type": "integer"
+          },
+          "nav": {
+            "type": "integer"
+          },
+          "dividends": {
+            "type": "integer"
+          },
+          "twr": {
+            "type": "number"
+          },
+          "mwr": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "contributed": {
+            "type": "integer"
+          },
+          "deposits": {
+            "type": "integer"
+          },
+          "invested": {
+            "type": "integer"
+          },
+          "basis": {
+            "type": "integer"
+          },
+          "unrealized": {
+            "type": "integer"
+          },
+          "totalPnl": {
+            "type": "integer"
+          },
+          "reconciled": {
+            "type": "boolean"
+          },
+          "audit": {
+            "type": "object",
+            "properties": {
+              "purchases": {
+                "type": "integer"
+              },
+              "disposals": {
+                "type": "integer"
+              },
+              "disposedBasis": {
+                "type": "integer"
+              },
+              "navDifference": {
+                "type": "integer"
+              },
+              "basisDifference": {
+                "type": "integer"
+              },
+              "cashDifference": {
+                "type": "integer"
+              }
+            }
+          },
+          "exposures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "shares": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "integer"
+                },
+                "basis": {
+                  "type": "integer"
+                },
+                "unrealized": {
+                  "type": "integer"
+                },
+                "markNumerator": {
+                  "type": "integer"
+                },
+                "markDenominator": {
+                  "type": "integer"
+                },
+                "ticker": {
+                  "type": "string"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "weight": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
