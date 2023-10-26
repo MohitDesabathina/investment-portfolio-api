@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Lotbook · Portfolio statement</title>
+  <link rel="stylesheet" href="desk.css">
+  <script defer src="desk.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2">
+      <path d="M8 12l10-5 10 5-10 5zM8 18l10 5 10-5M8 24l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Lotbook
+  </div>
+  <div class="group"><strong id="health" role="status">Connecting</strong><button id="theme">Dark mode</button></div>
+</header>
+<div class="intro">
+  <h1>Portfolio statement</h1>
+  <p>Synthetic holdings · USD base currency · Simulated prices only</p>
+  <div class="warning" role="alert" id="error" hidden></div>
+</div>
+<div class="layout">
+  <aside>
+    <section>
+      <h2>Record activity</h2>
+      <p id="helper">Loading ledger…</p>
+      <form id="entry">
+        <fieldset id="fields" disabled>
+          <legend class="sr">Activity data</legend>
+          <label>Business date<input required type="date" id="day" value="2024-01-01" min="2024-01-01" max="2100-12-31"></label>
+          <div class="inputs">
+            <label>Action<select id="side"><option>BUY</option><option>SELL</option><option>MARK</option><option>DIVIDEND</option><option>SPLIT</option><option>DEPOSIT</option></select></label>
+            <label>Symbol<select id="ticker"><option value="SUN">SUN · USD</option><option value="OAK">OAK · EUR</option></select></label>
+            <label><span id="q">Shares</span><input type="number" required min="1" max="1000000" value="10" id="shares"></label>
+            <label><span id="unit">Local cents</span><input type="number" required min="1" max="100000000" value="10000" id="cents"></label>
+          </div>
+          <label>USD per local unit<input type="number" step="0.0001" required min="0.1" max="5" value="1" id="fx" readonly></label>
+          <label id="specific" hidden>Sell from lot · 0 uses FIFO<input id="lot" type="number" min="0" max="9007199254740991" value="0" required></label>
+          <p id="preview"></p>
+          <button class="primary" id="submit">Record activity</button>
+        </fieldset>
+      </form>
+      <output id="notice" role="status"></output>
+    </section>
+    <section>
+      <h2>Statement history</h2>
+      <p>Version 0 is opening cash. Each subsequent version adds one event.</p>
+      <form id="lookup">
+        <label>As of version<input type="number" min="0" value="0" id="asof" required></label>
+        <div class="actions"><button id="inspect">View version</button><button type="button" id="latest">Load latest</button></div>
+      </form>
+      <p id="mode"></p>
+      <button id="export" disabled>Export snapshot ↓</button>
+      <p>JSON includes the statement and the visible activity page.</p>
+      <a href="/openapi.json">OpenAPI contract ↗</a>
+    </section>
+  </aside>
+  <article id="statement" hidden>
+    <section>
+      <div class="row"><h2>Portfolio value</h2><span class="label" id="stamp"></span></div>
+      <dl class="metrics" id="summary"></dl>
+      <h3>Allocation by market value</h3>
+      <div id="allocation" aria-hidden="true"></div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Allocation">
+        <table><thead><tr><th>Asset</th><th>Units</th><th>Open basis</th><th>Market value</th><th>Unrealized</th><th>Weight</th></tr></thead><tbody id="exposures"></tbody></table>
+      </div>
+      <p>Weights use net assets including cash. Exposure values use the precise post-split marks.</p>
+    </section>
+    <section>
+      <div class="row"><h2>Open lots</h2>
+        <label class="inline">Symbol<select id="symbol"><option value="">All symbols</option><option>SUN</option><option>OAK</option></select></label>
+      </div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Lot details">
+        <table><thead><tr><th>Lot ID</th><th>Symbol</th><th>Shares</th><th>Basis</th><th>Market value</th><th>Unrealized</th></tr></thead><tbody id="lots"></tbody></table>
+      </div>
+      <p id="empty"></p>
+    </section>
+    <section>
+      <div class="row"><h2>Ledger reconciliation</h2><strong id="verdict"></strong></div>
+      <p>Net assets less contributions should equal realized and unrealized gains plus dividends.</p>
+      <dl class="metrics" id="checks"></dl>
+      <dl class="metrics muted" id="differences"></dl>
+    </section>
+    <section>
+      <h2>Performance</h2>
+      <dl id="returns" class="metrics"></dl>
+      <p>Time-weighted return links periods between deposits. Annualized money-weighted return uses actual days and can be unavailable for very short periods or when there is no bounded solution.</p>
+    </section>
+    <section>
+      <div class="row"><h2>Activity ledger</h2><span class="label" id="scope"></span></div>
+      <p>Select a version to inspect the statement immediately after that event.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Recent activity">
+        <table><thead><tr><th>Version</th><th>Day</th><th>Action</th><th>Symbol</th><th>Units / factor</th><th>Local cents</th><th>USD FX</th><th>Lot</th></tr></thead><tbody id="history"></tbody></table>
+      </div>
+      <p id="history-note"></p>
+      <div class="actions"><button id="newest">Newest page</button><button id="older">Older events</button></div>
+    </section>
+  </article>
+</div>
+<footer>Local simulation · No live trades, tax calculations or personalized investment advice</footer>
+</main>
+</body>
+</html>
