@@ -1,0 +1,3 @@
+# Statement replay
+Windows x64, Core i5-12500T, Temurin 21.0.13.1+2. Run verify.bat full to regenerate target/hot.csv. PortfolioTest.load seeds a purchase plus 2,000 synthetic market marks in embedded PostgreSQL 14.25. Measures JDBC history fetch, Kotlin replay and statement computation for 200 sequential reads, verifying the final NAV each time. Same-day input exercises the undefined IRR branch. No HTTP or concurrent clients.
+Raw samples in evidence/hot.csv (elapsed nanoseconds). Sorted nearest ranks for 200 samples give p50 4.6609 ms, p95 10.7245 ms and p99 14.4513 ms. Single shared workstation run, local services only.
