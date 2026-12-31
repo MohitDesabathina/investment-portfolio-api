@@ -1,3 +1,5 @@
+> **Historical development log.** Checkpoints, pending tasks and artifact paths refer to the local builds described below. Files mentioned here may be absent from this checkout. See the [README](README.md) for usage instructions and notes on reconstructed dates.
+
 # IMPLEMENTING | New app. Approval row inspected. Next verify core workflow.
 Bootstrap Maven package -DskipTests exit 0 38.215s evidence/bootstrap.log. Kotlin 2.4.21 core, SQL history and tests implemented. Next full test and audit.
 Maven -B -ntp -Dfull=true verify 6/6 passed 41.066s evidence/full.log. Portfolio replay p50 4.6609ms. OSV 195 JARs 5 findings. Next probe lot and restart handling.
