@@ -2,7 +2,11 @@
 
 Rebuild cash, share lots and portfolio value from a stream of synthetic trades and corporate actions. A version check protects concurrent updates, and historical queries let you inspect a valuation before and after a split.
 
-[Implementation](src/main/java/invest/Portfolio.kt) · [Tests](src/test/java/invest/ReconciliationTest.java) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md)
+[Implementation](src/main/java/invest/Portfolio.kt) · [Tests](src/test/java/invest/ReconciliationTest.java) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md) · [CI runs](https://github.com/MohitDesabathina/investment-portfolio-api/actions/workflows/ci.yml)
+
+[Regression test](https://github.com/MohitDesabathina/investment-portfolio-api/blob/93cb364bc5741b611efc24f90fb5a64de959565d/src/test/java/invest/ReconciliationTest.java#L69) · After partial disposals, realized and remaining cost basis must account for the original lot.
+
+> **Project history.** Published on GitHub in December 2026. The commit history includes reconstructed milestones. [Development notes](STATUS.md) explain the dates and the scope of the tests.
 
 Synthetic data for a trusted local workstation. Keep the database and API private. No user authentication.
 
@@ -27,7 +31,3 @@ Use View version to inspect a read-only statement. Version 0 is opening cash. GE
 Contributions include opening cash. P&L equals realized gains plus unrealized gains plus dividends. The checks independently reconstruct cash, remaining basis and NAV. Fractional split prices retain a denominator until a new mark or trade reprices that ticker, so multiply from the authoritative position value rather than the rounded display mark. A split can display a zero-cent unit price without erasing the position. FX conversion remains half-up to cents per unit. Legacy activity is replayed using corrected valuation semantics. Historical estimates can change where the old algorithm rounded a split.
 
 The database must allow the revision table and a statement trigger on history. Repeat reads match the committed head and revision. Every snapshot checks the event count and range, and every read returns an isolated copy. Pagination is version-pinned. This simulator assumes one trusted database and does not certify historical authenticity.
-
-## Project history
-
-Some Git dates represent reconstructed portfolio milestones and may differ from actual development dates. [Development notes](STATUS.md) record local checks and limitations.
