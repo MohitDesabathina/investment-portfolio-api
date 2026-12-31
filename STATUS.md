@@ -13,4 +13,4 @@ full .\verify.bat full exit=0 seconds=36.8655464
 launcher powershell -NoProfile -ExecutionPolicy Bypass -File probe.ps1 -Capture target exit=0 seconds=25.1329388
 Both ZIPs SHA-256 09EBA4DBFBED904C8942FFC1FA8B1B55DCCDCEA0E35706379CAB455B783F2E3D
 Unchanged source manifest SHA-256 1754A74538C5DDB070E2D741B551054987686934424E1FF0EFCE36E4EF962A17
-Agent 2 local iteration · See ../../reports/agent-2/25.md for current results. Original ZIPs and TRANSFER.sha256 predate this work.
+The original ZIPs and TRANSFER.sha256 predate these changes.
